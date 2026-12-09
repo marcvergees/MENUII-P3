@@ -30,14 +30,17 @@ double gx(double x, double y, double x_i, double y_i) { return 2 * (x - x_i); }
 
 double gy(double x, double y, double x_i, double y_i) { return 2 * (y - y_i); }
 
+double norm(double x_k, double y_k) { return sqrt(pow(x_k, 2) + pow(y_k, 2)); }
+
 void predict(double x_i, double y_i, double *x_i_hat, double *y_i_hat,
              double a) {
   // estem agafant el sentit +v (podíem haver agafat -v)
-  *x_i_hat = x_i + H * fx(x_i, y_i, a);
-  *y_i_hat = y_i + H * fy(x_i, y_i, a);
+  double fx_i = fx(x_i, y_i, a);
+  double fy_i = fy(x_i, y_i, a);
+  double norm_tangent = norm(fx_i, fy_i);
+  *x_i_hat = x_i - H * fx_i / norm_tangent;
+  *y_i_hat = y_i + H * fy_i / norm_tangent;
 }
-
-double norm(double x_k, double y_k) { return sqrt(pow(x_k, 2) + pow(y_k, 2)); }
 
 double dot(double ax, double ay, double bx, double by) {
   return ax * bx + ay * by;
