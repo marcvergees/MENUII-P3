@@ -38,8 +38,8 @@ void predict(double x_i, double y_i, double *x_i_hat, double *y_i_hat,
   double fx_i = fx(x_i, y_i, a);
   double fy_i = fy(x_i, y_i, a);
   double norm_tangent = norm(fx_i, fy_i);
-  *x_i_hat = x_i - H * fx_i / norm_tangent;
-  *y_i_hat = y_i + H * fy_i / norm_tangent;
+  *x_i_hat = x_i - H * fy_i / norm_tangent;
+  *y_i_hat = y_i + H * fx_i / norm_tangent;
 }
 
 double dot(double ax, double ay, double bx, double by) {
@@ -48,25 +48,28 @@ double dot(double ax, double ay, double bx, double by) {
 
 // Newton Method
 void correct(double *x_i, double *y_i, double x_0, double y_0, double a) {
-  double x_k, y_k, x_k1 = 0, y_k1 = 0;
-  x_k = x_0;
-  y_k = y_0;
-  for (int iter = 0; iter < IMAX; iter++) {
-    if (norm(x_k1 - x_k, y_k1 - y_k) < TOL) {
-      fprintf(stdout, "Convergeix a la iteració: %d\n", iter);
-    } else {
-      if (iter + 1 == IMAX) {
-        fprintf(stdout, "No convergeix");
-      }
-      x_k1 = x_k - (gy(x_k, y_k, *x_i, *y_i) * f(x_k, y_k, a) -
-                    fy(x_k, y_k, a) * g(x_k, y_k, *x_i, *y_i)) /
-                       (fx(x_k, y_k, a) * gy(x_k, y_k, *x_i, *y_i) -
-                        fy(x_k, y_k, a) * gx(x_k, y_k, *x_i, *y_i));
-      y_k1 = y_k - (fx(x_k, y_k, a) * g(x_k, y_k, *x_i, *y_i) -
-                    gx(x_k, y_k, *x_i, *y_i) * f(x_k, y_k, a)) /
-                       (fx(x_k, y_k, a) * gy(x_k, y_k, *x_i, *y_i) -
-                        fy(x_k, y_k, a) * gx(x_k, y_k, *x_i, *y_i));
+  double x_k, y_k, x_k1 = x_0, y_k1 = y_0;
+  int iter = 0;
+  do {
+    x_k = x_k1;
+    y_k = y_k1;
+    double fk = f(x_k, y_k, a), gk = g(x_k, y_k, *x_i, *y_i);
+    double fxk = fx(x_k, y_k, a), fyk = fy(x_k, y_k, a);
+    double gxk = gx(x_k, y_k, *x_i, *y_i), gyk = gy(x_k, y_k, *x_i, *y_i);
+    double det = fxk * gyk - fyk * gxk;
+    if (fabs(det) < TOL) {
+      fprintf(stderr, "Error: Determinant proper a zero\n");
+      return;
     }
+    x_k1 = x_k - (gyk * fk - fyk * gk) / det;
+    y_k1 = y_k - (fxk * gk - gxk * fk) / det;
+    iter++;
+  } while (iter < IMAX && norm(x_k1 - x_k, y_k1 - y_k) > TOL);
+
+  if (norm(x_k1 - x_k, y_k1 - y_k) > TOL) {
+    fprintf(stderr, "Error: No convergeix\n");
+  } else {
+    fprintf(stdout, "Convergeix a la iteració: %d\n", iter);
   }
   *x_i = x_k1;
   *y_i = y_k1;
@@ -80,20 +83,27 @@ int main(int argc, char *argv[]) {
   double a = atof(argv[1]);
 
   FILE *out = fopen("out.txt", "w");
+  if (out == NULL) {
+    fprintf(stderr, "Error: No s'ha pogut obrir el fitxer out.txt\n");
+    return 1;
+  }
+
   double x_i = 1, y_i = 1;
   double x_i_hat, y_i_hat;
-  double v_i_x, v_i_y, v_i1_x, v_i1_y, dot_product;
+  double v_i_x = 0, v_i_y = 0, v_i1_x, v_i1_y, dot_product;
 
   for (int i = 0; i < N; i++) {
     fprintf(out, "%f %f \n", x_i, y_i);
-    v_i1_x = fx(x_i, y_i, a);
-    v_i1_y = fy(x_i, y_i, a);
+    v_i1_x = -fy(x_i, y_i, a);
+    v_i1_y = fx(x_i, y_i, a);
     if (i > 0) {
       dot_product = dot(v_i_x, v_i_y, v_i1_x, v_i1_y);
       if (dot_product < 0) {
-        fprintf(stderr, "error : el vector tangent canvia de sentit ");
+        fprintf(stderr, "Error : el vector tangent canvia de sentit \n");
       }
     }
+    v_i_x = v_i1_x;
+    v_i_y = v_i1_y;
     predict(x_i, y_i, &x_i_hat, &y_i_hat, a);
     correct(&x_i, &y_i, x_i_hat, y_i_hat, a);
   }
