@@ -39,6 +39,10 @@ void predict(double x_i, double y_i, double *x_i_hat, double *y_i_hat,
 
 double norm(double x_k, double y_k) { return sqrt(pow(x_k, 2) + pow(y_k, 2)); }
 
+double dot(double ax, double ay, double bx, double by) {
+  return ax * bx + ay * by;
+}
+
 // Newton Method
 void correct(double *x_i, double *y_i, double x_0, double y_0, double a) {
   double x_k, y_k, x_k1 = 0, y_k1 = 0;
@@ -66,12 +70,31 @@ void correct(double *x_i, double *y_i, double x_0, double y_0, double a) {
 }
 
 int main(int argc, char *argv[]) {
-  double x_i, y_i;
+  if (argc != 2) {
+    fprintf(stderr, "Error: Ús: %s <a>\n", argv[0]);
+    return 1;
+  }
+  double a = atof(argv[1]);
+
+  FILE *out = fopen("out.txt", "w");
+  double x_i = 1, y_i = 1;
   double x_i_hat, y_i_hat;
-  double a;
+  double v_i_x, v_i_y, v_i1_x, v_i1_y, dot_product;
 
   for (int i = 0; i < N; i++) {
+    fprintf(out, "%f %f \n", x_i, y_i);
+    v_i1_x = fx(x_i, y_i, a);
+    v_i1_y = fy(x_i, y_i, a);
+    if (i > 0) {
+      dot_product = dot(v_i_x, v_i_y, v_i1_x, v_i1_y);
+      if (dot_product < 0) {
+        fprintf(stderr, "error : el vector tangent canvia de sentit ");
+      }
+    }
     predict(x_i, y_i, &x_i_hat, &y_i_hat, a);
     correct(&x_i, &y_i, x_i_hat, y_i_hat, a);
   }
+
+  fclose(out);
+  return 0;
 }
