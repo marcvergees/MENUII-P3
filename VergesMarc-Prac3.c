@@ -88,7 +88,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  double x_i = 1, y_i = 1;
+  double x_i = pow(a / 1000.0, 1.0 / 6.0), y_i = 0.0;
   double x_i_hat, y_i_hat;
   double v_i_x = 0, v_i_y = 0, v_i1_x, v_i1_y, dot_product;
 

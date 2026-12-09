@@ -4,7 +4,8 @@ LDFLAGS = -lm
 
 TARGET = prac3
 SRC = VergesMarc-Prac3.c
-A ?= 1
+A ?= 3
+A_VALUES = 1 2 3 4 5
 
 all: $(TARGET)
 
@@ -14,10 +15,18 @@ $(TARGET): $(SRC)
 run: $(TARGET)
 	./$(TARGET) $(A)
 
+run_all: $(TARGET)
+	@for a in $(A_VALUES); do \
+		./$(TARGET) $$a && mv out.txt out_$$a.txt; \
+	done
+
 plot: run
 	gnuplot plot.gp
 
-clean:
-	rm -f $(TARGET) out.txt
+plot_all: run_all
+	gnuplot plot_all.gp
 
-.PHONY: all run plot clean
+clean:
+	rm -f $(TARGET) out.txt out_*.txt
+
+.PHONY: all run run_all plot plot_all clean
