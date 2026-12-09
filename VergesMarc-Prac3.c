@@ -26,9 +26,9 @@ double g(double x, double y, double x_i, double y_i) {
   return pow(x - x_i, 2) + pow(y - y_i, 2) - pow(H, 2);
 }
 
-double gx(double x, double y, double x_i, double y_i) { return 2 * (x - x_i); }
+double gx(double x, double x_i) { return 2 * (x - x_i); }
 
-double gy(double x, double y, double x_i, double y_i) { return 2 * (y - y_i); }
+double gy(double y, double y_i) { return 2 * (y - y_i); }
 
 double norm(double x_k, double y_k) { return sqrt(pow(x_k, 2) + pow(y_k, 2)); }
 
@@ -55,7 +55,7 @@ void correct(double *x_i, double *y_i, double x_0, double y_0, double a) {
     y_k = y_k1;
     double fk = f(x_k, y_k, a), gk = g(x_k, y_k, *x_i, *y_i);
     double fxk = fx(x_k, y_k, a), fyk = fy(x_k, y_k, a);
-    double gxk = gx(x_k, y_k, *x_i, *y_i), gyk = gy(x_k, y_k, *x_i, *y_i);
+    double gxk = gx(x_k, *x_i), gyk = gy(y_k, *y_i);
     double det = fxk * gyk - fyk * gxk;
     if (fabs(det) < TOL) {
       fprintf(stderr, "Error: Determinant proper a zero\n");
