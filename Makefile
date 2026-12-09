@@ -17,7 +17,8 @@ run: $(TARGET)
 
 run_all: $(TARGET)
 	@for a in $(A_VALUES); do \
-		./$(TARGET) $$a && mv out.txt out_$$a.txt; \
+		./$(TARGET) $$a; \
+		if [ -f out.txt ]; then mv out.txt out_$$a.txt; fi; \
 	done
 
 plot: run
